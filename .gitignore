@@ -1,7 +1,20 @@
+# dependencies
 node_modules
+
+# Next.js build output
 .next
-.env
-.env.local
-*.log
-dist
+out
 build
+dist
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# environment variables (secrets) — only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
