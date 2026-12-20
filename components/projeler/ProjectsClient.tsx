@@ -140,6 +140,7 @@ export function ProjectsClient({ initialProjects }: { initialProjects: any[] }) 
                     onClick={() => setSelectedProject({ ...project, Icon, color })}
                     style={{ cursor: 'pointer' }}
                   >
+                    {project.cover_image ? (
                       <div className={styles.cardImage}>
                         <Image 
                           src={project.cover_image} 

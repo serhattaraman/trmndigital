@@ -9,8 +9,11 @@ export default function ParticleBackground() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    const context = canvas.getContext('2d')
+    if (!context) return
+    // Explicitly typed non-null alias: narrowing does not carry into hoisted
+    // function declarations (drawShootingStars, drawComet) below.
+    const ctx: CanvasRenderingContext2D = context
 
     // Reduced motion check
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

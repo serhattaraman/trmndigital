@@ -52,10 +52,14 @@ export default function SpaceBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    const canvasEl = canvasRef.current
+    if (!canvasEl) return
+    const context = canvasEl.getContext('2d')
+    if (!context) return
+    // Explicitly typed non-null aliases: narrowing does not carry into the
+    // hoisted function declarations (resize, draw*, onMouseMove) below.
+    const canvas: HTMLCanvasElement = canvasEl
+    const ctx: CanvasRenderingContext2D = context
 
     let raf: number
     let W = 0, H = 0
