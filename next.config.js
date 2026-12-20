@@ -9,8 +9,9 @@ const securityHeaders = [
 // Sent only when the request reached the proxy (Traefik) over HTTPS, so local
 // `next start` over plain HTTP is unaffected. No includeSubDomains/preload:
 // other *.trmndigital.com hosts must not be forced onto HTTPS by this site.
+// HSTS starts at 24h; raise gradually once HTTPS/cert renewal has proven stable.
 const httpsOnlyHeaders = [
-  { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+  { key: 'Strict-Transport-Security', value: 'max-age=86400' },
   {
     // Does not restrict scripts/styles (Next.js uses inline bootstrap scripts);
     // it auto-upgrades any stray http:// subresource (e.g. a stored image URL)
