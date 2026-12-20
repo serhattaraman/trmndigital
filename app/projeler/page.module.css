@@ -183,6 +183,8 @@
 /* RESPONSIVE */
 @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, 1fr); } .modalGrid { grid-template-columns: 1fr; } }
 @media (max-width: 768px) {
+  /* Same size on wide phones; scales down so "Geliştirdiğimiz" is not cut off at 360-390px. */
+  .heroTitle { font-size: min(2.4rem, 8.2vw); }
   .grid { grid-template-columns: 1fr; }
   .statsRow { grid-template-columns: repeat(2, 1fr); }
   .statItem { border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }

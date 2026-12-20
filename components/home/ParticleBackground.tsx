@@ -19,11 +19,70 @@ export default function ParticleBackground() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
 
-    let animationFrameId: number
+    let animationFrameId = 0
     let particles: Particle[] = []
-    const particleCount = typeof window !== 'undefined' && window.innerWidth < 768 ? 40 : 100
     const connectionDistance = 180
     const mouse = { x: 0, y: 0, active: false, radius: 250 }
+
+    // ── Adaptive quality ──────────────────────────────────────────────────────
+    // high:   original rendering (per-particle shadowBlur glow).
+    // medium: same particles, glow drawn from a pre-rendered sprite (shadowBlur
+    //         is re-rasterized every frame and is the most expensive canvas op).
+    // low:    sprite glow, ~30% fewer particles, no shadow on stars/comet.
+    // Starts from a device estimate and steps down if frames run slow.
+    type Quality = 'high' | 'medium' | 'low'
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+    const isSmall = () => window.innerWidth < 768
+    let quality: Quality = (() => {
+      const cores = nav.hardwareConcurrency || 4
+      const memory = nav.deviceMemory ?? 8
+      if (nav.connection?.saveData || cores <= 4 || memory <= 2) return 'low'
+      if (isSmall() || memory <= 4) return 'medium'
+      return 'high'
+    })()
+    const particleCountFor = (q: Quality) => {
+      const base = isSmall() ? 40 : 100 // original counts
+      return q === 'low' ? Math.round(base * 0.7) : base
+    }
+
+    // Glow sprite matching shadowBlur 10 / rgba(239, 68, 68, 0.5) closely enough.
+    const glowSprite = document.createElement('canvas')
+    glowSprite.width = glowSprite.height = 64
+    {
+      const g = glowSprite.getContext('2d')
+      if (g) {
+        const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+        rg.addColorStop(0, 'rgba(239, 68, 68, 0.5)')
+        rg.addColorStop(0.35, 'rgba(239, 68, 68, 0.22)')
+        rg.addColorStop(1, 'rgba(239, 68, 68, 0)')
+        g.fillStyle = rg
+        g.fillRect(0, 0, 64, 64)
+      }
+    }
+
+    // Frame-time watchdog: step quality down after ~1.5s of slow frames.
+    let lastFrameTs = 0
+    let slowFrames = 0
+    let sampledFrames = 0
+    const watchFrame = (ts: number) => {
+      if (lastFrameTs) {
+        const dt = ts - lastFrameTs
+        if (dt < 250) { // ignore pauses (tab switch, offscreen resume)
+          sampledFrames++
+          if (dt > 22) slowFrames++ // below ~45 fps
+          if (sampledFrames >= 90) {
+            if (slowFrames > 45 && quality !== 'low') {
+              quality = quality === 'high' ? 'medium' : 'low'
+              const target = particleCountFor(quality)
+              if (particles.length > target) particles.length = target
+            }
+            sampledFrames = 0
+            slowFrames = 0
+          }
+        }
+      }
+      lastFrameTs = ts
+    }
 
     // Theme state
     let isLight = document.documentElement.getAttribute('data-theme') === 'light'
@@ -105,7 +164,7 @@ export default function ParticleBackground() {
         ctx.strokeStyle = grad
         ctx.lineWidth = isLight ? 1.2 : 2
         ctx.lineCap = 'round'
-        if (!isLight) {
+        if (!isLight && quality !== 'low') {
           ctx.shadowBlur = 10
           ctx.shadowColor = 'rgba(255, 120, 120, 0.5)'
         }
@@ -207,7 +266,7 @@ export default function ParticleBackground() {
       ctx.strokeStyle = tailGrad
       ctx.lineWidth = isLight ? 1.8 : 2.5
       ctx.lineCap = 'round'
-      if (!isLight) {
+      if (!isLight && quality !== 'low') {
         ctx.shadowBlur = 16
         ctx.shadowColor = 'rgba(220, 60, 60, 0.45)'
       }
@@ -239,7 +298,7 @@ export default function ParticleBackground() {
       ctx.beginPath()
       ctx.arc(comet.x, comet.y, headR, 0, Math.PI * 2)
       ctx.fillStyle = headGrad
-      if (!isLight) {
+      if (!isLight && quality !== 'low') {
         ctx.shadowBlur = 25
         ctx.shadowColor = 'rgba(255,255,255,0.6)'
       }
@@ -304,10 +363,14 @@ export default function ParticleBackground() {
         } else {
           const opacity = isLight ? 0.3 : Math.min(1, 0.4 + this.connections * 0.15)
           const color = isLight ? 'rgba(220, 38, 38, 0.6)' : `rgba(239, 68, 68, ${opacity})`
+          if (!isLight && quality !== 'high') {
+            const r = this.size + 10
+            ctx.drawImage(glowSprite, this.x - r, this.y - r, r * 2, r * 2)
+          }
           ctx.beginPath()
           ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2)
           ctx.fillStyle = color
-          if (!isLight) {
+          if (!isLight && quality === 'high') {
             ctx.shadowBlur = 10
             ctx.shadowColor = 'rgba(239, 68, 68, 0.5)'
           }
@@ -365,15 +428,31 @@ export default function ParticleBackground() {
     }
 
     // ── Resize / Init ──────────────────────────────────────────────────────────
+    // The backing store stays at 1 CSS px per canvas px (as before): the scene
+    // is soft glows and thin lines, and DPR 2-3 would multiply the per-frame
+    // fill cost on phones by 4-9x for no visible gain.
+    let lastWidth = 0
     const resize = () => {
-      if (!canvas.parentElement) return
-      canvas.width = canvas.parentElement.clientWidth
-      canvas.height = canvas.parentElement.clientHeight
-      init()
+      const parent = canvas.parentElement
+      if (!parent) return
+      const w = parent.clientWidth
+      const h = parent.clientHeight
+      if (w === canvas.width && h === canvas.height) return
+      canvas.width = w
+      canvas.height = h
+      if (w !== lastWidth) {
+        // Real layout change (rotation, window resize): re-seed the scene.
+        lastWidth = w
+        init()
+      } else {
+        // Height-only change (mobile URL bar showing/hiding while scrolling):
+        // keep the existing particles instead of re-creating them every time.
+        for (const p of particles) if (p.y > h) p.y = Math.random() * h
+      }
     }
 
     const init = () => {
-      const pCount = typeof window !== 'undefined' && window.innerWidth < 768 ? 40 : 100
+      const pCount = particleCountFor(quality)
       particles = []
       for (let i = 0; i < pCount; i++) {
         particles.push(new Particle(canvas.width, canvas.height))
@@ -388,42 +467,58 @@ export default function ParticleBackground() {
     }
 
     // ── Animate ───────────────────────────────────────────────────────────────
-    const animate = () => {
+    // Connection lines are grouped by opacity into LINE_BUCKETS paths and
+    // stroked once per bucket, instead of one beginPath/stroke per pair
+    // (hundreds of draw calls per frame on desktop). The opacity steps are
+    // 0.3 / 16 ≈ 0.02 apart, which is not visible.
+    const LINE_BUCKETS = 16
+    const bucketPaths: Path2D[] = []
+    const animate = (ts: number) => {
+      watchFrame(ts)
       const W = canvas.width
       const H = canvas.height
 
       ctx.clearRect(0, 0, W, H)
-      particles.forEach(p => p.connections = 0)
+      for (const p of particles) p.connections = 0
+      for (let k = 0; k < LINE_BUCKETS; k++) bucketPaths[k] = new Path2D()
 
       // Particles + connections (original logic)
-      particles.forEach((p, i) => {
+      const n = particles.length
+      const maxDistSq = connectionDistance * connectionDistance
+      for (let i = 0; i < n; i++) {
+        const p = particles[i]
         p.update(W, H)
-
-        for (let j = i + 1; j < particles.length; j++) {
+        for (let j = i + 1; j < n; j++) {
           const p2 = particles[j]
           const dx = p.x - p2.x
           const dy = p.y - p2.y
-          const dist = Math.sqrt(dx * dx + dy * dy)
-
-          if (dist < connectionDistance) {
+          const distSq = dx * dx + dy * dy
+          if (distSq < maxDistSq) {
             p.connections++
             p2.connections++
-
-            ctx.beginPath()
-            ctx.moveTo(p.x, p.y)
-            ctx.lineTo(p2.x, p2.y)
-            const opacity = isLight ? 0.08 : (1 - dist / connectionDistance) * 0.3
-            const lineColor = isLight
-              ? `rgba(15, 23, 42, ${opacity})`
-              : `rgba(239, 68, 68, ${opacity})`
-            ctx.strokeStyle = lineColor
-            ctx.lineWidth = isLight ? 0.8 : 1.2
-            ctx.stroke()
+            const strength = 1 - Math.sqrt(distSq) / connectionDistance // 0..1
+            const k = isLight ? 0 : Math.min(LINE_BUCKETS - 1, Math.floor(strength * LINE_BUCKETS))
+            const path = bucketPaths[k]
+            path.moveTo(p.x, p.y)
+            path.lineTo(p2.x, p2.y)
           }
         }
+      }
 
-        p.draw(ctx)
-      })
+      // Lines first, then particles on top (same layering as before, where
+      // each particle was drawn after its own lines).
+      ctx.lineWidth = isLight ? 0.8 : 1.2
+      if (isLight) {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)'
+        ctx.stroke(bucketPaths[0])
+      } else {
+        for (let k = 0; k < LINE_BUCKETS; k++) {
+          const opacity = ((k + 0.5) / LINE_BUCKETS) * 0.3
+          ctx.strokeStyle = `rgba(239, 68, 68, ${opacity.toFixed(3)})`
+          ctx.stroke(bucketPaths[k])
+        }
+      }
+      for (const p of particles) p.draw(ctx)
 
       // Shooting stars (on top of particles)
       drawShootingStars(W, H)
@@ -441,8 +536,29 @@ export default function ParticleBackground() {
       animationFrameId = requestAnimationFrame(animate)
     }
 
+    // ── Run only while visible ─────────────────────────────────────────────────
+    // The loop stops when the hero is scrolled out of view or the tab is in the
+    // background, and resumes where it left off.
+    let onScreen = true
+    const syncRunning = () => {
+      const shouldRun = onScreen && document.visibilityState === 'visible'
+      if (shouldRun && !animationFrameId) {
+        lastFrameTs = 0
+        animationFrameId = requestAnimationFrame(animate)
+      } else if (!shouldRun && animationFrameId) {
+        cancelAnimationFrame(animationFrameId)
+        animationFrameId = 0
+      }
+    }
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      syncRunning()
+    })
+    visibilityObserver.observe(canvas)
+
     // ── Events ─────────────────────────────────────────────────────────────────
     const handleMouseMove = (e: MouseEvent) => {
+      if (!onScreen) return
       const rect = canvas.getBoundingClientRect()
       mouse.x = e.clientX - rect.left
       mouse.y = e.clientY - rect.top
@@ -450,19 +566,30 @@ export default function ParticleBackground() {
     }
     const handleMouseLeave = () => { mouse.active = false }
 
-    window.addEventListener('resize', resize)
-    window.addEventListener('mousemove', handleMouseMove)
+    // Coalesce resize bursts into one per frame.
+    let resizeRaf = 0
+    const onResize = () => {
+      if (resizeRaf) return
+      resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; resize() })
+    }
+
+    window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
     window.addEventListener('mouseleave', handleMouseLeave)
+    document.addEventListener('visibilitychange', syncRunning)
 
     resize()
-    animate()
+    syncRunning()
 
     return () => {
       observer.disconnect()
-      window.removeEventListener('resize', resize)
+      visibilityObserver.disconnect()
+      window.removeEventListener('resize', onResize)
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseleave', handleMouseLeave)
+      document.removeEventListener('visibilitychange', syncRunning)
       cancelAnimationFrame(animationFrameId)
+      cancelAnimationFrame(resizeRaf)
     }
   }, [])
 

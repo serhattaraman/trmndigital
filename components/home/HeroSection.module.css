@@ -265,8 +265,12 @@
 /* RESPONSIVE */
 @media (max-width: 1024px) {
   .hero { padding: 120px 0 60px; }
+  /* The hero is a flex row and the grid track was `1fr` (= minmax(auto, 1fr)),
+     so the terminal's nowrap log lines widened the whole column past the
+     screen on phones (text and terminal were cut off on the right). */
+  .hero > :global(.container) { min-width: 0; width: 100%; }
   .inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     text-align: center;
     gap: 48px;
   }
@@ -276,7 +280,51 @@
 }
 
 @media (max-width: 768px) {
-  .headline { font-size: 2.5rem; }
+  /* 2.5rem on wide phones as before; scales down so "Standartlarda" fits 360px screens. */
+  .headline { font-size: min(2.5rem, 8.2vw); }
   .terminal { max-width: 100%; height: 340px; }
   .terminalBody { min-height: 300px; padding: 16px; font-size: 11px; }
+}
+
+/* ENTRANCE ANIMATIONS
+   Same motion as before (framer-motion: 0.6s fade + 20px slide, 0.8s scale-in
+   for the terminal), but in CSS so it starts on first paint instead of after
+   JavaScript hydration. Only opacity/transform animate (compositor-friendly). */
+@keyframes heroEnterX {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: none; }
+}
+/* The headline is the page's largest element (LCP): it slides in but is fully
+   visible from the first frame, so it is not held back by a fade from 0. */
+@keyframes heroEnterSlide {
+  from { transform: translateX(-20px); }
+  to   { transform: none; }
+}
+@keyframes heroEnterY {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes heroEnterScale {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: none; }
+}
+.enterSlide { animation: heroEnterSlide 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) both; }
+.enterX     { animation: heroEnterX 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) both; }
+.enterY     { animation: heroEnterY 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) both; }
+.enterScale { animation: heroEnterScale 0.8s cubic-bezier(0.25, 0.1, 0.25, 1) 0.3s both; }
+.delay1 { animation-delay: 0.1s; }
+.delay2 { animation-delay: 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enterSlide, .enterX, .enterY, .enterScale { animation: none; }
+}
+
+/* Phones: the terminal sits on top of the animated canvas, so its backdrop
+   blur is recomputed every frame. Its background is already 80% opaque; a
+   smaller radius looks the same there and costs far less GPU time. */
+@media (max-width: 768px) {
+  .terminal {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 }

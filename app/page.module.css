@@ -299,6 +299,12 @@
   .ctaBox {
     padding: 48px 24px;
   }
+
+  /* "dönüşümünüzü" did not fit the box at 2rem and widened the whole page on
+     phones (which pushed the fixed navbar's menu button off-screen). */
+  .ctaTitle {
+    font-size: min(2rem, 7vw);
+  }
 }
 
 .scrollProgress {

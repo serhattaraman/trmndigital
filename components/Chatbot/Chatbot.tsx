@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageSquare, X, Send, RotateCcw, CheckCircle, MessageCircle } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
 import styles from './Chatbot.module.css'
 import { Message, LeadData, ProjectType, ProjectGoal, BudgetRange, StartTime } from './types'
 
@@ -17,7 +16,6 @@ export default function Chatbot() {
   const [leadData, setLeadData] = useState<LeadData>({})
   const [inputValue, setInputValue] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const supabase = createClient()
 
   // Persistent state
   useEffect(() => {
@@ -145,7 +143,10 @@ export default function Chatbot() {
     setIsTyping(true)
     
     try {
-      // 1. Save to Supabase (Existing logic)
+      // 1. Save to Supabase (Existing logic). The client library is loaded only
+      // here, so visitors who never submit don't download it on every page.
+      const { createClient } = await import('@/lib/supabase/client')
+      const supabase = createClient()
       await supabase.from('leads').insert([{
         full_name: data.full_name,
         phone: data.phone,
