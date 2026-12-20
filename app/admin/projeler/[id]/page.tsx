@@ -2,7 +2,8 @@ import { ProjectForm } from '@/components/admin/ProjectForm'
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 
-export default async function EditProjectPage({ params }: { params: { id: string } }) {
+export default async function EditProjectPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const supabase = await createClient()
 
   const { data: project } = await supabase

@@ -9,12 +9,11 @@ import {
   Layout, Cpu, Gem, Shield, ArrowUpRight, Zap
 } from 'lucide-react'
 import styles from './page.module.css'
-import dynamic from 'next/dynamic'
 
 // Client Components
 import ScrollProgress from '@/components/home/ScrollProgress'
 import AnimatedSection, { StaggerContainer } from '@/components/home/AnimatedSection'
-const DigitalMetricsSection = dynamic(() => import('@/components/home/DigitalMetricsSection'), { ssr: false })
+import DigitalMetricsSection from '@/components/home/DigitalMetricsSectionLazy'
 
 export const metadata = {
   title: 'TRMN Digital | Diyarbakır Yazılım Şirketi & Web Tasarım',

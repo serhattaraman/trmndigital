@@ -265,7 +265,7 @@ export function ProjectsClient({ initialProjects }: { initialProjects: any[] }) 
                       alt={selectedProject.title} 
                       width={1200} 
                       height={675} 
-                      priority
+                      preload
                       style={{ width: '100%', height: 'auto', display: 'block' }} 
                     />
                     <div className={styles.imageOverlay}>

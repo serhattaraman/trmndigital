@@ -14,7 +14,8 @@ import {
 } from 'lucide-react'
 import styles from './project-detail.module.css'
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params
   const supabase = await createClient()
   const { data: project } = await supabase
     .from('projects')
@@ -31,7 +32,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 }
 
-export default async function ProjectDetailPage({ params }: { params: { slug: string } }) {
+export default async function ProjectDetailPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   const supabase = await createClient()
   const { data: project } = await supabase
     .from('projects')
@@ -72,7 +74,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
                       alt={project.title} 
                       width={1200} 
                       height={675} 
-                      priority 
+                      preload 
                       style={{ width: '100%', height: 'auto', display: 'block' }} 
                     />
                   </div>

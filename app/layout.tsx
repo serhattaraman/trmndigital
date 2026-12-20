@@ -1,11 +1,8 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
-import dynamic from 'next/dynamic'
 import { Inter, Syne } from 'next/font/google'
-const Chatbot = dynamic(() => import('@/components/Chatbot/Chatbot'), { ssr: false })
-const ExitIntentPopup = dynamic(() => import('@/components/ExitIntentPopup'), { ssr: false })
-const StickyBar = dynamic(() => import('@/components/StickyBar'), { ssr: false })
+import { Chatbot, ExitIntentPopup, StickyBar } from '@/components/ClientWidgets'
 
 const inter = Inter({
   subsets: ['latin'],

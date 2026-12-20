@@ -107,7 +107,8 @@ const fallbackData = {
   faqs: [{ q: 'Bu hizmet hakkında nasıl bilgi alabilirim?', a: 'Formu doldurun veya WhatsApp\'tan yazın, 24 saat içinde yanıt veriyorum.' }],
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params
   const data = serviceData[params.slug] || fallbackData
   return {
     title: `${data.title} | TRMN Dijital`,
@@ -124,7 +125,8 @@ export function generateStaticParams() {
   ].map(slug => ({ slug }))
 }
 
-export default function HizmetDetayPage({ params }: { params: { slug: string } }) {
+export default async function HizmetDetayPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   const data = serviceData[params.slug] || fallbackData
 
   return (
