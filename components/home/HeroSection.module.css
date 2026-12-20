@@ -224,24 +224,28 @@
   pointer-events: none;
 }
 
+/* Soft glows drawn with wide multi-stop gradients instead of filter: blur().
+   A 60-80px blur over the animated canvas was re-rendered on every frame and
+   was the most expensive part of the hero (3 -> 17 fps in WebKit). Boxes are
+   enlarged and the stops were fitted by pixel comparison against the
+   original blurred version (mean difference ~2/255). */
 .glowRed {
   position: absolute;
-  bottom: -10%;
-  left: -5%;
-  width: 40%;
-  height: 40%;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.15), transparent 70%);
-  filter: blur(60px);
+  bottom: calc(-10% - 75px);
+  left: calc(-5% - 75px);
+  width: calc(40% + 150px);
+  height: calc(40% + 150px);
+  background: radial-gradient(closest-side, rgba(239, 68, 68, 0.085) 0%, rgba(239, 68, 68, 0.043) 45%, rgba(239, 68, 68, 0.013) 75%, rgba(239, 68, 68, 0) 100%);
 }
 
 .glowNavy {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 50%;
-  height: 50%;
-  background: radial-gradient(circle, rgba(15, 23, 42, 0.5), transparent 80%);
-  filter: blur(80px);
+  top: -100px;
+  right: -100px;
+  width: calc(50% + 200px);
+  height: calc(50% + 200px);
+  /* closest-side keeps the whole falloff inside the box: no clipped edge. */
+  background: radial-gradient(closest-side, rgba(15, 23, 42, 0.273) 0%, rgba(15, 23, 42, 0.186) 38%, rgba(15, 23, 42, 0.071) 68%, rgba(15, 23, 42, 0) 100%);
 }
 
 /* LIGHT MODE */

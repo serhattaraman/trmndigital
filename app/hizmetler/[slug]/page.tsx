@@ -155,13 +155,13 @@ export default async function HizmetDetayPage(props: { params: Promise<{ slug: s
 
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="container">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 48, marginBottom: 64 }}>
+            <div className="split split--gap-48" style={{ marginBottom: 64 }}>
               <div>
                 <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16 }}>Bu Hizmet Nedir?</h2>
                 <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 32 }}>{data.desc}</p>
 
                 <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16 }}>Kimler İçin Uygun?</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="pair-grid pair-grid--stack-xs" style={{ gap: 10 }}>
                   {data.whoFor.map(w => (
                     <div key={w.label} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '12px 16px', fontSize: 13, color: 'var(--text-secondary)' }}>
                       <w.icon size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} /> {w.label}
@@ -182,8 +182,8 @@ export default async function HizmetDetayPage(props: { params: Promise<{ slug: s
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 64 }}>
-              <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-xl)', padding: 32 }}>
+            <div className="split split--gap-24" style={{ marginBottom: 64 }}>
+              <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-xl)', padding: 'clamp(20px, 5vw, 32px)' }}>
                 <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 20 }}>Yaygın Yapılan Hatalar</h2>
                 {data.mistakes.map(m => (
                   <div key={m} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, color: 'var(--text-secondary)', marginBottom: 12 }}>
@@ -191,7 +191,7 @@ export default async function HizmetDetayPage(props: { params: Promise<{ slug: s
                   </div>
                 ))}
               </div>
-              <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-accent)', borderRadius: 'var(--radius-xl)', padding: 32 }}>
+              <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-accent)', borderRadius: 'var(--radius-xl)', padding: 'clamp(20px, 5vw, 32px)' }}>
                 <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 20 }}>Neden Özel Geliştirme?</h2>
                 {data.whyCustom.map(w => (
                   <div key={w} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, color: 'var(--text-secondary)', marginBottom: 12 }}>
@@ -217,8 +217,8 @@ export default async function HizmetDetayPage(props: { params: Promise<{ slug: s
             </div>
 
             {/* CTA */}
-            <div style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.08), rgba(129,140,248,0.06))', border: '1px solid var(--border-accent)', borderRadius: 'var(--radius-xl)', padding: 56, textAlign: 'center' }}>
-              <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 16 }}>
+            <div style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.08), rgba(129,140,248,0.06))', border: '1px solid var(--border-accent)', borderRadius: 'var(--radius-xl)', padding: 'clamp(32px, 7vw, 64px) clamp(20px, 5vw, 64px)', textAlign: 'center' }}>
+              <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.4rem, 6vw, 1.75rem)', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 16 }}>
                 {data.title} İçin Teklif Alın
               </h2>
               <p style={{ color: 'var(--text-secondary)', marginBottom: 32, maxWidth: 480, margin: '0 auto 32px' }}>

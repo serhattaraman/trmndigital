@@ -32,15 +32,15 @@ export default function DiyarbakirOzelYazilimPage() {
 
         <section className="section">
           <div className="container">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center', marginBottom: 80 }}>
+            <div className="split" style={{ alignItems: 'center', marginBottom: 80 }}>
               <div>
-                <h2 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: 24, color: 'var(--text-primary)' }}>
+                <h2 style={{ fontSize: 'clamp(1.6rem, 6.5vw, 2rem)', fontWeight: 800, marginBottom: 24, color: 'var(--text-primary)' }}>
                   Diyarbakır'da <br /><span>Yazılım Ortağınız</span>
                 </h2>
                 <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 24 }}>
                   İşletmeniz büyüdükçe hazır paket yazılımlar yetersiz kalmaya başlar. TRMN Digital olarak Diyarbakır'daki firmalara özel; CRM, ERP, iş takip ve raporlama sistemleri geliştirerek operasyonel yükü hafifletiyoruz. Modern yazılım mimarileri ile geleceğe hazır, güvenli ve ölçeklenebilir sistemler sunuyoruz.
                 </p>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+                <div className="pair-grid" style={{ gap: 20 }}>
                   {[
                     { icon: LayoutDashboard, title: 'CRM & ERP' },
                     { icon: Database, title: 'Süreç Takibi' },
@@ -54,7 +54,7 @@ export default function DiyarbakirOzelYazilimPage() {
                   ))}
                 </div>
               </div>
-              <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-2xl)', padding: 48 }}>
+              <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-2xl)', padding: 'clamp(24px, 6vw, 48px)' }}>
                   <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: 24 }}>Neler Geliştiriyoruz?</h3>
                   <ul style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 0 }}>
                     {[
@@ -93,7 +93,7 @@ export default function DiyarbakirOzelYazilimPage() {
               ))}
             </div>
 
-            <div style={{ marginTop: 80, background: 'linear-gradient(135deg, rgba(239,68,68,0.05), rgba(0,0,0,0))', borderRadius: 'var(--radius-2xl)', padding: 64, textAlign: 'center', border: '1px solid var(--border)' }}>
+            <div style={{ marginTop: 80, background: 'linear-gradient(135deg, rgba(239,68,68,0.05), rgba(0,0,0,0))', borderRadius: 'var(--radius-2xl)', padding: 'clamp(32px, 7vw, 64px) clamp(20px, 5vw, 64px)', textAlign: 'center', border: '1px solid var(--border)' }}>
               <h2 style={{ marginBottom: 16 }}>Diyarbakır'da Yazılım Çözümleri İçin Doğru Adres</h2>
               <p style={{ maxWidth: 600, margin: '0 auto 32px', color: 'var(--text-secondary)' }}>İşletmenizin ihtiyaçlarını birlikte belirleyelim. Süreçlerinizi dijitale taşımak için biz hazırız.</p>
               <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>

@@ -47,15 +47,15 @@ export default function HakkimdaPage() {
 
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="container">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: 64, alignItems: 'start', marginBottom: 80 }}>
+            <div className="split split--profile" style={{ alignItems: 'start', marginBottom: 80 }}>
               {/* Profile */}
-              <div style={{ position: 'sticky', top: 100 }}>
-                <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-xl)', padding: 36, textAlign: 'center' }}>
+              <div className="sticky-desktop">
+                <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-xl)', padding: 'clamp(24px, 6vw, 36px)', textAlign: 'center' }}>
                   <div style={{ width: 100, height: 100, borderRadius: '50%', background: 'var(--accent-glow)', border: '3px solid var(--border-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '2rem', fontWeight: 800, color: 'var(--accent)', fontFamily: 'var(--font-heading)' }}>ST</div>
                   <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 4 }}>Serhat Taraman</h1>
                   <p style={{ fontSize: 13, color: 'var(--accent)', fontWeight: 600, marginBottom: 12 }}>Özel Yazılım Geliştirici</p>
                   <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 24 }}>📍 Şeyh Şamil, Bağlar/Diyarbakır</p>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 24 }}>
+                  <div className="pair-grid" style={{ gap: 12, marginBottom: 24 }}>
                     {[['5+', 'Yıl Deneyim'], ['30+', 'Proje'], ['100%', 'Memnuniyet']].map(([n, l]) => (
                       <div key={l} style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '12px 8px', textAlign: 'center' }}>
                         <div style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent)' }}>{n}</div>
@@ -112,8 +112,8 @@ export default function HakkimdaPage() {
               ))}
             </div>
 
-            <div style={{ marginTop: 64, background: 'linear-gradient(135deg, rgba(59,130,246,0.08), rgba(129,140,248,0.06))', border: '1px solid var(--border-accent)', borderRadius: 'var(--radius-xl)', padding: 48, textAlign: 'center' }}>
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 16 }}>Projenizi Konuşalım</h2>
+            <div style={{ marginTop: 64, background: 'linear-gradient(135deg, rgba(59,130,246,0.08), rgba(129,140,248,0.06))', border: '1px solid var(--border-accent)', borderRadius: 'var(--radius-xl)', padding: 'clamp(32px, 7vw, 64px) clamp(20px, 5vw, 64px)', textAlign: 'center' }}>
+              <h2 style={{ fontSize: 'clamp(1.4rem, 6vw, 1.75rem)', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 16 }}>Projenizi Konuşalım</h2>
               <p style={{ color: 'var(--text-secondary)', marginBottom: 28, maxWidth: 500, margin: '0 auto 28px' }}>
                 İlk görüşme ücretsiz. Aklınızdaki sistemi anlatın, size özel bir yol haritası çıkaralım.
               </p>

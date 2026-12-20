@@ -16,6 +16,7 @@ export default function Chatbot() {
   const [leadData, setLeadData] = useState<LeadData>({})
   const [inputValue, setInputValue] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const mountedAt = useRef(Date.now())
 
   // Persistent state
   useEffect(() => {
@@ -171,7 +172,8 @@ export default function Chatbot() {
           budget: leadData.budget_range,
           description: leadData.project_description,
           timeline: leadData.start_time,
-          source: 'Chatbot'
+          source: 'Chatbot',
+          elapsedMs: Date.now() - mountedAt.current,
         }),
       })
       

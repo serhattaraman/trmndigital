@@ -362,9 +362,46 @@ textarea.form-input { resize: vertical; min-height: 120px; }
 
 @media (max-width: 480px) {
   .container { padding: 0 16px; }
-  .section-title { font-size: 1.75rem; }
+  /* 1.75rem from 400px up; scales down on 320-400px screens so words like
+     "Sektörünüzde" or "yönlendiriyoruz" are not cut off. */
+  .section-title { font-size: min(1.75rem, 7vw); }
   .card { padding: 24px 20px; }
 }
+
+/* RESPONSIVE SPLIT LAYOUTS
+   Two-column page sections. Tracks are minmax(0, 1fr) so long words or
+   buttons can never widen a column past the screen; one column on phones. */
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+}
+.split--profile { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+.split--gap-48 { gap: 48px; }
+.split--gap-24 { gap: 24px; }
+.sticky-desktop { position: sticky; top: 100px; }
+
+/* Small two-up grids inside cards (stats, feature chips). */
+.pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 768px) {
+  .split, .split--profile { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .split--gap-24 { gap: 24px; }
+  /* Stacked layout: a sticky profile card would cover the text scrolling under it. */
+  .sticky-desktop { position: static; }
+}
+
+@media (max-width: 400px) {
+  .pair-grid--stack-xs { grid-template-columns: minmax(0, 1fr); }
+  /* Long button labels may wrap instead of running past narrow screens. */
+  .btn { white-space: normal; text-align: center; }
+}
+
+/* Last-resort wrapping for very long words in headings (never clips text). */
+h1, h2, h3 { overflow-wrap: break-word; }
 
 /* THEME SWITCH PERFORMANCE
    While the theme flips (one frame), no CSS transition may run: otherwise every

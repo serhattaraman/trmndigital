@@ -307,6 +307,15 @@
   }
 }
 
+@media (max-width: 480px) {
+  /* 2rem on 390px+ phones as before; scales down on 320-389px screens. */
+  .sectionTitle, .sectionTitleCenter { font-size: min(2rem, 8.2vw); }
+}
+
+@media (max-width: 400px) {
+  .ctaTitle { font-size: 6vw; }
+}
+
 .scrollProgress {
   position: fixed;
   top: 0;

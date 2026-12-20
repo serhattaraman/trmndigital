@@ -97,4 +97,10 @@
 @media (max-width: 640px) {
   .statsRow { grid-template-columns: 1fr; }
   .ctaRow { flex-direction: column; }
+  /* The 280px search box pushed the avatar past the right edge on phones. */
+  .mainPanel { min-width: 0; }
+  .panelHeader { padding: 0 16px; gap: 12px; }
+  .search { width: auto; flex: 1; min-width: 0; }
+  .search input { width: 100%; min-width: 0; }
+  .panelContent { padding: 20px 16px; }
 }

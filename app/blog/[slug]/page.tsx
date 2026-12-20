@@ -118,7 +118,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
               <span>{post.category}</span>
             </nav>
             <div className="section-label">{post.category}</div>
-            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.15, marginBottom: 16 }}>{post.title}</h1>
+            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'min(clamp(1.75rem, 4vw, 2.5rem), 7.5vw)', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.15, marginBottom: 16 }}>{post.title}</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{post.date}</p>
           </div>
         </div>
@@ -128,7 +128,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
             <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-xl)', padding: '40px 48px' }}>
               {post.content.map((block, i) => {
                 if (block.startsWith('## ')) {
-                  return <h2 key={i} style={{ fontFamily: 'var(--font-heading)', fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', margin: '32px 0 12px' }}>{block.replace('## ', '')}</h2>
+                  return <h2 key={i} style={{ fontFamily: 'var(--font-heading)', fontSize: 'min(1.3rem, 5vw)', fontWeight: 700, color: 'var(--text-primary)', margin: '32px 0 12px' }}>{block.replace('## ', '')}</h2>
                 }
                 return <p key={i} style={{ fontSize: '1rem', color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 16 }}>{block}</p>
               })}

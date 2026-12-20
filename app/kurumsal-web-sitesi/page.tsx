@@ -85,7 +85,7 @@ export default function KurumsalWebSitesiPage() {
                 <div className="section-label" style={{ color: '#EF4444', background: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,0.25)' }}>
                   Web sitesi olmayan işletmeler
                 </div>
-                <h2 className="section-title" style={{ fontSize: '1.75rem' }}>Web sitesi olmadan neler kaybediyorsunuz?</h2>
+                <h2 className="section-title" style={{ fontSize: 'clamp(1.35rem, 6.4vw, 1.75rem)' }}>Web sitesi olmadan neler kaybediyorsunuz?</h2>
                 <ul className={styles.lossList}>
                   {[
                     'Google aramasında rakipleriniz görünüyor, siz yoksunuz',
@@ -100,7 +100,7 @@ export default function KurumsalWebSitesiPage() {
               </div>
               <div className={styles.colRight}>
                 <div className="section-label">Web sitesi olan işletmeler</div>
-                <h2 className="section-title" style={{ fontSize: '1.75rem' }}>Neler kazanırsınız?</h2>
+                <h2 className="section-title" style={{ fontSize: 'clamp(1.35rem, 6.4vw, 1.75rem)' }}>Neler kazanırsınız?</h2>
                 <ul className={styles.gainList}>
                   {[
                     'Google\'da organik müşteri akışı',

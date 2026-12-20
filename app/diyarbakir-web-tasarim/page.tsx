@@ -32,9 +32,9 @@ export default function DiyarbakirWebTasarimPage() {
 
         <section className="section">
           <div className="container">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center', marginBottom: 80 }}>
+            <div className="split" style={{ alignItems: 'center', marginBottom: 80 }}>
               <div>
-                <h2 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: 24, color: 'var(--text-primary)' }}>
+                <h2 style={{ fontSize: 'clamp(1.6rem, 6.5vw, 2rem)', fontWeight: 800, marginBottom: 24, color: 'var(--text-primary)' }}>
                   Neden Diyarbakır'da <br /><span>Bizi Seçmelisiniz?</span>
                 </h2>
                 <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 24 }}>
@@ -54,7 +54,7 @@ export default function DiyarbakirWebTasarimPage() {
                   ))}
                 </ul>
               </div>
-              <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-2xl)', padding: 48, textAlign: 'center' }}>
+              <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-2xl)', padding: 'clamp(24px, 6vw, 48px)', textAlign: 'center' }}>
                   <div style={{ width: 80, height: 80, background: 'var(--accent-glow)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', color: 'var(--accent)' }}>
                     <Monitor size={40} />
                   </div>
@@ -84,7 +84,7 @@ export default function DiyarbakirWebTasarimPage() {
               ))}
             </div>
 
-            <div style={{ marginTop: 80, background: 'var(--bg-secondary)', borderRadius: 'var(--radius-2xl)', padding: 64, textAlign: 'center', border: '1px solid var(--border)' }}>
+            <div style={{ marginTop: 80, background: 'var(--bg-secondary)', borderRadius: 'var(--radius-2xl)', padding: 'clamp(32px, 7vw, 64px) clamp(20px, 5vw, 64px)', textAlign: 'center', border: '1px solid var(--border)' }}>
               <h2 style={{ marginBottom: 16 }}>Diyarbakır'ın Dijital Dönüşüm Ortağı</h2>
               <p style={{ maxWidth: 600, margin: '0 auto 32px', color: 'var(--text-secondary)' }}>Projenizi profesyonel bir ekiple, zamanında ve eksiksiz teslim almak için bugün bizimle iletişime geçin.</p>
               <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>

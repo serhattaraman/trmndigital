@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WhatsAppButton from '@/components/WhatsAppButton'
@@ -12,6 +12,8 @@ export default function IletisimPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // Time since the form was rendered: the server drops instant (bot) submissions.
+  const renderedAt = useRef(Date.now())
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -25,7 +27,9 @@ export default function IletisimPage() {
       email: formData.get('eposta'),
       service: formData.get('hizmet'),
       description: formData.get('mesaj'),
-      source: 'İletişim Formu'
+      source: 'İletişim Formu',
+      honeypot: formData.get('honeypot') || '',
+      elapsedMs: Date.now() - renderedAt.current,
     }
 
     try {
