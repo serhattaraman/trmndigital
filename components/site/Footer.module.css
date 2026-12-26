@@ -1,0 +1,21 @@
+.footer { background: var(--sunken); border-top: 1px solid var(--border); }
+.grid { display: grid; gap: var(--s7) var(--s5); padding-block: clamp(3rem, 6vw, 5.5rem) var(--s7); grid-template-columns: 1fr 1fr; }
+.about { grid-column: 1 / -1; }
+.contact { display: grid; justify-items: start; margin-top: var(--s5); font-style: normal; }
+.contact a:first-child { font-size: var(--text-2xl); font-weight: 620; letter-spacing: -0.03em; line-height: 1.2; }
+.contact span { color: var(--muted); padding-block: 0.3rem; }
+.grid a { display: inline-block; padding-block: 0.42rem; }
+.about a:hover, .grid li a:hover, .legal a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.28em; }
+.title { font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; color: var(--muted); margin-bottom: var(--s3); }
+.legal {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5);
+  /* Room for the contact dock, which floats over the bottom edge. */
+  padding-block: var(--s4) calc(6rem + env(safe-area-inset-bottom));
+  font-size: var(--text-sm); color: var(--muted);
+}
+.legal a { padding-block: 0.4rem; }
+@media (min-width: 60rem) {
+  .grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .about { grid-column: auto; }
+  .legal { padding-block: var(--s5); }
+}

@@ -1,0 +1,3 @@
+.desk { aspect-ratio: 4 / 3; overflow: hidden; background: var(--desk); }
+.desk img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
+@media (min-width: 48rem) { .desk { aspect-ratio: 2080 / 900; } .desk img { object-position: center; } }

@@ -1,0 +1,25 @@
+.main > li { border-bottom: 1px solid var(--border); }
+.main a { display: grid; gap: var(--s5) clamp(2rem, 5vw, 6rem); padding-block: clamp(1.25rem, 4vw, 4rem) clamp(2.5rem, 4vw, 4rem); }
+.photo { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius); background: var(--desk); }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 900ms var(--ease-out); }
+.text > span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.text h2 { margin-top: var(--s2); font-size: var(--text-3xl); font-weight: 640; line-height: 1.05; letter-spacing: -0.036em; }
+.text p { margin-block: var(--s4) var(--s5); max-width: 26em; font-size: var(--text-lg); color: var(--muted); line-height: 1.45; }
+.text strong { display: inline-flex; align-items: center; gap: 0.6em; font-weight: 550; }
+.text :global(.arrow) { color: var(--accent-text); }
+@media (hover: hover) { .main a:hover img { scale: 1.025; } .main a:hover h2 { color: var(--accent-text); } .main a:hover :global(.arrow) { transform: translateX(5px); } }
+@media (min-width: 60rem) {
+  .main a { grid-template-columns: 8fr 5fr; align-items: center; }
+  .main > li:nth-child(even) a { grid-template-columns: 5fr 8fr; }
+  .main > li:nth-child(even) .photo { order: 1; }
+}
+.all { padding-block: var(--section); background: var(--sunken); }
+.all h2 { font-size: var(--text-3xl); font-weight: 640; letter-spacing: -0.036em; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.groups { display: grid; gap: var(--s7) clamp(1.5rem, 4vw, 4rem); }
+.all h3 { font-size: var(--text-lg); padding-bottom: var(--s4); border-bottom: 1px solid var(--border-strong); }
+.all li a { display: block; padding-block: 0.9rem; border-bottom: 1px solid var(--border); }
+.all li strong { display: block; font-weight: 550; transition: color var(--fast); }
+.all li span { font-size: var(--text-sm); color: var(--muted); }
+.all li a:hover strong { color: var(--accent-text); }
+@media (min-width: 40rem) { .groups { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 75rem) { .groups { grid-template-columns: repeat(4, 1fr); } }

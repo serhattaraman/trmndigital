@@ -26,6 +26,15 @@ export default function AdminLoginPage() {
       return
     }
 
+    // The proxy decides who may enter (see ADMIN_EMAILS); ask it before leaving this page.
+    const access = await fetch('/admin', { method: 'HEAD', redirect: 'manual' }).catch(() => null)
+    if (access?.type === 'opaqueredirect') {
+      await supabase.auth.signOut({ scope: 'local' })
+      setError('Bu hesabın yönetim yetkisi yok.')
+      setLoading(false)
+      return
+    }
+
     router.push('/admin')
     router.refresh()
   }
@@ -60,7 +69,7 @@ export default function AdminLoginPage() {
           </div>
 
           {error && (
-            <div className={styles.error}>
+            <div className={styles.error} role="alert">
               <AlertCircle size={16} /> {error}
             </div>
           )}

@@ -1,0 +1,22 @@
+.root { display: flex; align-items: center; }
+@media (min-width: 64rem) { .root { display: none; } }
+.icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+.dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; background: var(--bg); color: var(--fg); }
+.dialog[open] { display: flex; flex-direction: column; animation: rise var(--base) var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.top { display: flex; justify-content: space-between; align-items: center; height: var(--header-h); flex: none; padding: 0 calc(var(--gutter) - 0.5rem) 0 var(--gutter); border-bottom: 1px solid var(--border); }
+.scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--gutter) var(--s5); }
+.main a { display: block; padding: 0.55rem 0; font-size: clamp(1.75rem, 8.4vw, 2.5rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+.main a[aria-current] { color: var(--accent-text); }
+.group { border-top: 1px solid var(--border); }
+.main + .group { margin-top: var(--s5); }
+.group:last-child { border-bottom: 1px solid var(--border); }
+.group summary { display: flex; justify-content: space-between; align-items: center; padding: 0.95rem 0; font-weight: 550; cursor: pointer; list-style: none; }
+.group summary::-webkit-details-marker { display: none; }
+.group summary::after { content: ''; flex: none; width: 0.6rem; height: 0.6rem; margin: -0.3rem 0.3rem 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.group[open] summary::after { margin-top: 0.3rem; transform: rotate(225deg); }
+.group ul { padding-bottom: var(--s3); }
+.group li a { display: block; padding: 0.65rem 1rem; color: var(--muted); }
+.group li a[aria-current] { color: var(--accent-text); font-weight: 550; }
+.bottom { flex: none; display: grid; grid-template-columns: 1.35fr 1fr; gap: var(--s3); padding: var(--s4) var(--gutter) max(var(--s4), env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+.bottom a { padding-inline: 0.75rem; white-space: nowrap; }

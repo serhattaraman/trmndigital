@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /tesekkurler
-Disallow: /api/
-
-Sitemap: https://trmndigital.com/sitemap.xml

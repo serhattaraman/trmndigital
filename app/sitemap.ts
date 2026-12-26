@@ -1,24 +1,24 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
+import { POSTS } from '@/lib/content/posts'
+import { SERVICES } from '@/lib/content/services'
+import { getProjectsOrNull } from '@/lib/projects'
+import { SITE } from '@/lib/site'
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://trmndigital.com'
-  const lastModified = new Date()
+export const revalidate = 3600
 
+const PAGES = [
+  '', '/hizmetler', '/projeler', '/kurumsal-web-tasarim', '/kurumsal-web-sitesi', '/is-takip-sistemi', '/google-ads',
+  '/diyarbakir-web-tasarim', '/diyarbakir-ozel-yazilim', '/hakkimizda', '/hakkimda', '/surec', '/sss', '/blog', '/iletisim', '/teklif-al',
+]
+
+// Only canonical, indexable addresses. lastModified is given only where a real
+// date exists; Google ignores the field when every page claims "today".
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = (await getProjectsOrNull()) ?? []
   return [
-    { url: baseUrl, lastModified, changeFrequency: 'daily', priority: 1 },
-    { url: `${baseUrl}/hakkimizda`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${baseUrl}/hizmetler`, lastModified, changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${baseUrl}/projeler`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/blog`, lastModified, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${baseUrl}/iletisim`, lastModified, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${baseUrl}/teklif-al`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
-    // Lokasyon Sayfaları
-    { url: `${baseUrl}/diyarbakir-web-tasarim`, lastModified, changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${baseUrl}/diyarbakir-ozel-yazilim`, lastModified, changeFrequency: 'weekly', priority: 0.9 },
-    // Hizmet Alt Sayfaları
-    { url: `${baseUrl}/kurumsal-web-tasarim`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/google-ads`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/hizmetler/ozel-yazilim`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/hizmetler/otomasyon`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
+    ...PAGES.map(path => ({ url: SITE.url + path })),
+    ...SERVICES.filter(service => !service.canonical).map(service => ({ url: `${SITE.url}/hizmetler/${service.slug}` })),
+    ...projects.map(project => ({ url: `${SITE.url}/projeler/${project.slug}`, lastModified: project.updatedAt })),
+    ...POSTS.map(post => ({ url: `${SITE.url}/blog/${post.slug}`, lastModified: post.date })),
   ]
 }

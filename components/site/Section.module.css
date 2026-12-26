@@ -1,0 +1,12 @@
+.section { padding-block: var(--section); }
+/* Two sections on the same ground share one gap instead of stacking two. */
+.plain + .plain { padding-top: 0; }
+.sunken { background: var(--sunken); }
+.split { display: grid; gap: var(--s6) var(--s7); }
+.content { min-width: 0; }
+@media (min-width: 60rem) { .split { grid-template-columns: 5fr 8fr; } }
+.heading h2 { font-size: var(--text-2xl); max-width: 16ch; line-height: 1.08; letter-spacing: -0.034em; }
+.heading p { max-width: 36ch; margin-top: var(--s4); color: var(--muted); }
+.above { margin-bottom: clamp(1.75rem, 3.5vw, 3rem); }
+.above h2 { max-width: 22ch; font-size: var(--text-3xl); font-weight: 640; }
+.above p { max-width: var(--measure); font-size: var(--text-lg); }

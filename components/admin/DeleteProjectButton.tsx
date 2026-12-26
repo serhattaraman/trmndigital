@@ -15,8 +15,8 @@ export function DeleteProjectButton({ id }: { id: string }) {
       const res = await fetch(`/api/projeler/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error('Silme başarısız')
       router.refresh()
-    } catch (e) {
-      alert('Hata oluştu')
+    } catch {
+      alert('Proje silinemedi. Lütfen tekrar deneyin.')
       setLoading(false)
     }
   }

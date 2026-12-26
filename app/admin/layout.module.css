@@ -3,7 +3,6 @@
   min-height: 100vh;
   background: #070B14;
   color: #F1F5F9;
-  font-family: 'Inter', sans-serif;
 }
 
 .content {
@@ -15,5 +14,9 @@
 }
 
 @media (max-width: 768px) {
+  .shell { flex-direction: column; }
   .content { margin-left: 0; }
 }
+
+/* The login page has no sidebar. */
+.shell:not(:has(aside)) .content { margin-left: 0; }

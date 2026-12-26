@@ -1,0 +1,10 @@
+node_modules/
+out/
+fin/
+log.txt
+docs.html
+docmeta.js
+tex/*
+!tex/s-*.png
+!tex/logo-mark.png
+!tex/portre*.png

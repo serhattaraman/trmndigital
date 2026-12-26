@@ -1,68 +1,47 @@
-import { createClient } from '@/lib/supabase/server'
-import { NextResponse } from 'next/server'
+import { AdminError, adminRoute, refreshSite } from '@/lib/adminApi'
+import { parseProjectInput } from '@/lib/projectInput'
 
-export async function PUT(request: Request, props: { params: Promise<{ id: string }> }) {
-  const params = await props.params
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+type Context = { params: Promise<{ id: string }> }
 
-  if (!user) {
-    return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
-  }
+export async function PUT(request: Request, { params }: Context) {
+  const { id } = await params
+  return adminRoute(async db => {
+    const input = parseProjectInput(await request.json().catch(() => null))
+    if (!input.ok) throw new AdminError(input.error)
 
-  try {
-    const body = await request.json()
-    const { images, ...projectData } = body
+    const { error } = await db.from('projects').update(input.project).eq('id', id)
+    if (error) throw error
+    // Already now: the text is saved even if an image step below fails.
+    refreshSite()
 
-    // 1. Projeyi güncelle
-    const { error: projectError } = await supabase
-      .from('projects')
-      .update(projectData)
-      .eq('id', params.id)
-
-    if (projectError) throw projectError
-
-    // 2. Mevcut görselleri sil ve yenilerini ekle
-    if (images) {
-      await supabase.from('project_images').delete().eq('project_id', params.id)
-
-      if (images.length > 0) {
-        const imagesData = images.map((img: any) => ({
-          project_id: params.id,
-          image_url: img.url,
-          sort_order: img.sort_order
-        }))
-
-        const { error: imagesError } = await supabase
-          .from('project_images')
-          .insert(imagesData)
-
-        if (imagesError) throw imagesError
+    if (input.images) {
+      const { data: old, error: readError } = await db.from('project_images').select('id, image_url, alt_text').eq('project_id', id)
+      if (readError) throw readError
+      // New rows first, old ones after: a failure cannot leave the project without images.
+      if (input.images.length) {
+        const alt = new Map(old.map(row => [row.image_url, row.alt_text]))
+        const { error: insertError } = await db.from('project_images').insert(
+          input.images.map(image => ({ project_id: id, image_url: image.url, sort_order: image.sort_order, alt_text: alt.get(image.url) ?? null })),
+        )
+        if (insertError) throw insertError
+      }
+      if (old.length) {
+        const { error: deleteError } = await db.from('project_images').delete().in('id', old.map(row => row.id))
+        if (deleteError) throw deleteError
       }
     }
-
-    return NextResponse.json({ success: true })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
+    refreshSite()
+    return { success: true }
+  })
 }
 
-export async function DELETE(request: Request, props: { params: Promise<{ id: string }> }) {
-  const params = await props.params
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
-  }
-
-  try {
-    // cascade silme ayarlandığı için projeyi silmek yeterli
-    const { error } = await supabase.from('projects').delete().eq('id', params.id)
+export async function DELETE(_request: Request, { params }: Context) {
+  const { id } = await params
+  return adminRoute(async db => {
+    // project_images rows go with it (ON DELETE CASCADE).
+    const { error } = await db.from('projects').delete().eq('id', id)
     if (error) throw error
-
-    return NextResponse.json({ success: true })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
+    refreshSite()
+    return { success: true }
+  })
 }

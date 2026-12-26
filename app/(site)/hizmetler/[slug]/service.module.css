@@ -1,0 +1,6 @@
+.scope { background: var(--sunken); padding-block: var(--section); }
+.columns { display: grid; gap: var(--s7); }
+.columns h2 { font-size: var(--text-2xl); letter-spacing: -0.034em; margin-bottom: var(--s5); }
+.columns > :first-child ul { font-size: var(--text-lg); }
+.who li { padding-block: 0.8rem; border-top: 1px solid var(--border); }
+@media (min-width: 60rem) { .columns { grid-template-columns: 7fr 5fr; gap: clamp(3rem, 7vw, 8rem); } .columns > :first-child ul { grid-template-columns: 1fr 1fr; } }

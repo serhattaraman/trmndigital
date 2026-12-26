@@ -1,0 +1,10 @@
+.steps { padding-block: var(--s5) var(--section); }
+.steps > li { display: grid; gap: var(--s4) var(--s7); padding-block: clamp(2rem, 4vw, 3.75rem); border-bottom: 1px solid var(--border); }
+.steps > li:last-child { border-bottom: 0; }
+.number { font-size: var(--text-3xl); font-weight: 640; line-height: 1; letter-spacing: -0.04em; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.steps h2 { font-size: var(--text-2xl); letter-spacing: -0.034em; }
+.steps h2 + p { margin-top: var(--s3); max-width: 34rem; font-size: var(--text-lg); color: var(--muted); }
+.steps h3 { font-size: 1rem; }
+.steps h3:not(:first-child) { margin-top: var(--s4); }
+.steps h3 + *, .steps h3 + ul li { color: var(--muted); }
+@media (min-width: 60rem) { .steps > li { grid-template-columns: 1.5fr 6fr 4fr; } }

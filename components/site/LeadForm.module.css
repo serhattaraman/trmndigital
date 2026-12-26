@@ -1,0 +1,7 @@
+.form { display: grid; gap: var(--s5) var(--s4); }
+@media (min-width: 40rem) { .form { grid-template-columns: 1fr 1fr; } .form > div:not(:global(.field)) { grid-column: 1 / -1; } }
+.form > [aria-live]:empty { display: none; }
+.failure { padding: var(--s4); border: 1px solid var(--error); border-radius: var(--radius-control); color: var(--error); font-weight: 550; }
+.submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s5); }
+.submit p { flex: 1 1 16rem; font-size: var(--text-sm); color: var(--muted); }
+@media (max-width: 40rem) { .submit button { width: 100%; } }

@@ -18,3 +18,7 @@ dist
 # logs
 *.log
 npm-debug.log*
+
+# Playwright
+test-results
+playwright-report

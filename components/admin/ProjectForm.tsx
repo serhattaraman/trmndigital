@@ -3,9 +3,25 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Save, AlertCircle } from 'lucide-react'
 import { ImageUploader } from './ImageUploader'
+import { slugify } from '@/lib/slugify'
 import styles from './ProjectForm.module.css'
 
-export function ProjectForm({ initialData }: { initialData?: any }) {
+type ProjectRow = {
+  id: string
+  title: string
+  slug: string
+  category: string | null
+  status: string
+  featured: boolean | null
+  cover_image: string | null
+  technologies: string[] | null
+  tags: string[] | null
+  review_rating: number | null
+  sort_order: number | null
+  project_images?: { image_url: string }[]
+} & Partial<Record<'short_description' | 'full_description' | 'problem' | 'solution' | 'result' | 'client_name' | 'client_company' | 'review_title' | 'review_text', string | null>>
+
+export function ProjectForm({ initialData }: { initialData?: ProjectRow }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -34,7 +50,7 @@ export function ProjectForm({ initialData }: { initialData?: any }) {
   // To handle multiple images we will just keep an array of URLs for simplicity in this version, 
   // or a more complex uploader. We'll pass it to ImageUploader.
   const [images, setImages] = useState<{ url: string, isCover: boolean }[]>(
-    initialData?.project_images?.map((img: any) => ({ url: img.image_url, isCover: img.image_url === initialData.cover_image })) || []
+    initialData?.project_images?.map(img => ({ url: img.image_url, isCover: img.image_url === initialData.cover_image })) || []
   )
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -47,7 +63,7 @@ export function ProjectForm({ initialData }: { initialData?: any }) {
       if (name === 'title' && !initialData) {
         setFormData(prev => ({
           ...prev,
-          slug: value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
+          slug: slugify(value)
         }))
       }
     }
@@ -85,8 +101,8 @@ export function ProjectForm({ initialData }: { initialData?: any }) {
 
       router.push('/admin/projeler')
       router.refresh()
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Kaydetme başarısız')
       setLoading(false)
     }
   }
@@ -100,60 +116,60 @@ export function ProjectForm({ initialData }: { initialData?: any }) {
           <div className={styles.card}>
             <h3>Temel Bilgiler</h3>
             <div className={styles.field}>
-              <label>Proje Adı</label>
-              <input name="title" value={formData.title} onChange={handleChange} required />
+              <label htmlFor="proje-title">Proje Adı</label>
+              <input id="proje-title" name="title" value={formData.title} onChange={handleChange} required />
             </div>
             <div className={styles.field}>
-              <label>Slug (URL Bölümü)</label>
-              <input name="slug" value={formData.slug} onChange={handleChange} required />
+              <label htmlFor="proje-slug">Slug (URL Bölümü)</label>
+              <input id="proje-slug" name="slug" value={formData.slug} onChange={handleChange} required />
             </div>
             <div className={styles.field}>
-              <label>Kısa Açıklama</label>
-              <textarea name="short_description" value={formData.short_description} onChange={handleChange} rows={3} required />
+              <label htmlFor="proje-short_description">Kısa Açıklama</label>
+              <textarea id="proje-short_description" name="short_description" value={formData.short_description} onChange={handleChange} rows={3} required />
             </div>
           </div>
 
           <div className={styles.card}>
-            <h3>Detay İçerik (Modal İçin)</h3>
+            <h3>Detay İçerik</h3>
             <div className={styles.field}>
-              <label>Detaylı Açıklama (Proje Detayı)</label>
-              <textarea name="full_description" value={formData.full_description} onChange={handleChange} rows={5} />
+              <label htmlFor="proje-full_description">Detaylı Açıklama (Proje Detayı)</label>
+              <textarea id="proje-full_description" name="full_description" value={formData.full_description} onChange={handleChange} rows={5} />
             </div>
             <div className={styles.field}>
-              <label>Problem</label>
-              <textarea name="problem" value={formData.problem} onChange={handleChange} rows={4} />
+              <label htmlFor="proje-problem">Problem</label>
+              <textarea id="proje-problem" name="problem" value={formData.problem} onChange={handleChange} rows={4} />
             </div>
             <div className={styles.field}>
-              <label>Çözüm</label>
-              <textarea name="solution" value={formData.solution} onChange={handleChange} rows={4} />
+              <label htmlFor="proje-solution">Çözüm</label>
+              <textarea id="proje-solution" name="solution" value={formData.solution} onChange={handleChange} rows={4} />
             </div>
             <div className={styles.field}>
-              <label>Sonuç</label>
-              <input name="result" value={formData.result} onChange={handleChange} />
+              <label htmlFor="proje-result">Sonuç</label>
+              <textarea id="proje-result" name="result" value={formData.result} onChange={handleChange} rows={4} />
             </div>
           </div>
 
           <div className={styles.card}>
             <h3>Müşteri Değerlendirmesi (Social Proof)</h3>
             <div className={styles.field}>
-              <label>Puan (1-5)</label>
-              <input type="number" name="review_rating" value={formData.review_rating} min="1" max="5" onChange={handleChange} />
+              <label htmlFor="proje-review_rating">Puan (1-5, sitede gösterilmez)</label>
+              <input id="proje-review_rating" type="number" name="review_rating" value={formData.review_rating} min="1" max="5" onChange={handleChange} />
             </div>
             <div className={styles.field}>
-              <label>Müşteri Adı Soyadı</label>
-              <input name="client_name" value={formData.client_name} onChange={handleChange} placeholder="Örn: Ahmet Yılmaz" />
+              <label htmlFor="proje-client_name">Müşteri Adı Soyadı</label>
+              <input id="proje-client_name" name="client_name" value={formData.client_name} onChange={handleChange} placeholder="Örn: Ahmet Yılmaz" />
             </div>
             <div className={styles.field}>
-              <label>Şirket / Kurum Adı</label>
-              <input name="client_company" value={formData.client_company} onChange={handleChange} placeholder="Örn: ABC Lojistik" />
+              <label htmlFor="proje-client_company">Şirket / Kurum Adı</label>
+              <input id="proje-client_company" name="client_company" value={formData.client_company} onChange={handleChange} placeholder="Örn: ABC Lojistik" />
             </div>
             <div className={styles.field}>
-              <label>Yorum Başlığı</label>
-              <input name="review_title" value={formData.review_title} onChange={handleChange} placeholder="Örn: Süreçlerimiz çok hızlandı" />
+              <label htmlFor="proje-review_title">Yorum Başlığı (sitede gösterilmez)</label>
+              <input id="proje-review_title" name="review_title" value={formData.review_title} onChange={handleChange} placeholder="Örn: Süreçlerimiz çok hızlandı" />
             </div>
             <div className={styles.field}>
-              <label>Müşteri Yorumu</label>
-              <textarea name="review_text" value={formData.review_text} onChange={handleChange} rows={4} placeholder="Eskiden Excel'de kaybettiğimiz zamanı..." />
+              <label htmlFor="proje-review_text">Müşteri Yorumu</label>
+              <textarea id="proje-review_text" name="review_text" value={formData.review_text} onChange={handleChange} rows={4} placeholder="Eskiden Excel'de kaybettiğimiz zamanı..." />
             </div>
           </div>
 
@@ -168,7 +184,7 @@ export function ProjectForm({ initialData }: { initialData?: any }) {
           <div className={styles.card}>
             <h3>Yayın Durumu</h3>
             <div className={styles.field}>
-              <select name="status" value={formData.status} onChange={handleChange}>
+              <select aria-label="Yayın durumu" name="status" value={formData.status} onChange={handleChange}>
                 <option value="draft">Taslak</option>
                 <option value="published">Yayında</option>
               </select>
@@ -182,8 +198,8 @@ export function ProjectForm({ initialData }: { initialData?: any }) {
           <div className={styles.card}>
             <h3>Kategori ve Etiketler</h3>
             <div className={styles.field}>
-              <label>Kategori (Filtre için)</label>
-              <select name="category" value={formData.category} onChange={handleChange}>
+              <label htmlFor="proje-category">Kategori (Filtre için)</label>
+              <select id="proje-category" name="category" value={formData.category} onChange={handleChange}>
                 <option value="CRM">CRM</option>
                 <option value="Dashboard">Dashboard</option>
                 <option value="Eğitim Sistemleri">Eğitim Sistemleri</option>
@@ -193,20 +209,20 @@ export function ProjectForm({ initialData }: { initialData?: any }) {
               </select>
             </div>
             <div className={styles.field}>
-              <label>Etiketler (Virgülle ayırın)</label>
-              <input name="tags" value={formData.tags} onChange={handleChange} placeholder="CRM, İK, Otomasyon" />
+              <label htmlFor="proje-tags">Etiketler (virgülle ayırın, sitede gösterilmez)</label>
+              <input id="proje-tags" name="tags" value={formData.tags} onChange={handleChange} placeholder="CRM, İK, Otomasyon" />
             </div>
             <div className={styles.field}>
-              <label>Teknolojiler (Virgülle ayırın)</label>
-              <input name="technologies" value={formData.technologies} onChange={handleChange} placeholder="Next.js, PostgreSQL" />
+              <label htmlFor="proje-technologies">Teknolojiler (Virgülle ayırın)</label>
+              <input id="proje-technologies" name="technologies" value={formData.technologies} onChange={handleChange} placeholder="Next.js, PostgreSQL" />
             </div>
             <div className={styles.field}>
-              <label>Sıralama (Küçük olan önce çıkar)</label>
-              <input type="number" name="sort_order" value={formData.sort_order} onChange={handleChange} />
+              <label htmlFor="proje-sort_order">Sıralama (Küçük olan önce çıkar)</label>
+              <input id="proje-sort_order" type="number" name="sort_order" value={formData.sort_order} onChange={handleChange} />
             </div>
           </div>
           
-          {error && <div className={styles.error}><AlertCircle size={16} /> {error}</div>}
+          {error && <div className={styles.error} role="alert"><AlertCircle size={16} /> {error}</div>}
 
           <button type="submit" disabled={loading} className={styles.submitBtn}>
             <Save size={18} /> {loading ? 'Kaydediliyor...' : 'Projeyi Kaydet'}

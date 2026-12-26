@@ -1,0 +1,27 @@
+@property --at { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+.compare { --at: 50%; position: relative; overflow: hidden; width: 100%; aspect-ratio: 960 / 1021; background: var(--desk); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.compare[data-glide] { transition: --at 650ms var(--ease-out); }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.layer img { width: 100%; height: 100%; object-fit: cover; }
+.before { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.divider { position: absolute; inset-block: 0; left: var(--at); width: 3px; translate: -50% 0; background: #fff; box-shadow: 0 0 14px rgb(0 0 0 / 0.35); pointer-events: none; }
+.handle {
+  position: absolute; top: 50%; left: var(--at); translate: -50% -50%;
+  display: grid; place-items: center; width: clamp(3.25rem, 5vw, 4.75rem); aspect-ratio: 1;
+  background: var(--accent); color: #fff; border: 3px solid #fff; border-radius: 50%;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.4); cursor: grab; touch-action: pan-y;
+  transition: background-color var(--fast);
+}
+.handle:hover { background: var(--accent-hover); }
+.handle:active { cursor: grabbing; }
+.handle:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 8px #171719; border-radius: 50%; }
+.handle svg { width: 46%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.left, .right {
+  position: absolute; top: clamp(0.75rem, 1.6vw, 1.75rem); min-height: 2.75rem; padding: 0.35rem 1.1rem;
+  font-weight: 550; font-size: clamp(1rem, 1.25vw, 1.25rem);
+  color: #fff; background: rgb(20 20 22 / 0.9); border-radius: var(--radius-control); transition: background-color var(--fast);
+}
+.left { left: clamp(0.75rem, 1.6vw, 1.75rem); }
+.right { right: clamp(0.75rem, 1.6vw, 1.75rem); }
+.left:hover, .right:hover { background: #000; }
+@media (min-width: 48rem) { .compare { aspect-ratio: 2080 / 942; } }

@@ -28,6 +28,14 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // Any address other than the live one (a review subdomain) stays out of search engines.
+      {
+        source: '/:path*',
+        missing: [{ type: 'host', value: '(www\\.)?trmndigital\\.com' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      // Photographs: give a replaced one a new name (see docs/trmn-digital-premium/ASSETS.md).
+      { source: '/gorsel/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },
       {
         source: '/:path*',
         has: [{ type: 'header', key: 'x-forwarded-proto', value: 'https' }],
@@ -37,6 +45,7 @@ const nextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    qualities: [75, 90], // 90: interface screenshots, where small text must stay sharp
     remotePatterns: [
       {
         protocol: 'https',

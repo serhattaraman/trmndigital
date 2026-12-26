@@ -1,41 +1,23 @@
-import { createClient } from '@/lib/supabase/server'
-import { NextResponse } from 'next/server'
+import { randomUUID } from 'node:crypto'
+import { AdminError, adminRoute } from '@/lib/adminApi'
+import { detectImage } from '@/lib/imageType'
+
+const MAX_BYTES = 10 * 1024 * 1024
+const BUCKET = 'project-images'
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  return adminRoute(async db => {
+    const file = (await request.formData().catch(() => null))?.get('file')
+    if (!(file instanceof File)) throw new AdminError('Dosya bulunamadı')
+    if (file.size > MAX_BYTES) throw new AdminError('Görsel en fazla 10 MB olabilir.', 413)
 
-  if (!user) {
-    return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
-  }
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const type = detectImage(bytes)
+    if (!type) throw new AdminError('Yalnızca PNG, JPG, WEBP, GIF veya AVIF yükleyebilirsiniz.', 415)
 
-  try {
-    const formData = await request.formData()
-    const file = formData.get('file') as File
-    
-    if (!file) {
-      return NextResponse.json({ error: 'Dosya bulunamadı' }, { status: 400 })
-    }
-
-    const fileExt = file.name.split('.').pop()
-    const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
-    const filePath = `projects/${fileName}`
-
-    const { error, data } = await supabase.storage
-      .from('project-images')
-      .upload(filePath, file)
-
-    if (error) {
-      console.error("Supabase Upload Error:", error)
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
-
-    const { data: { publicUrl } } = supabase.storage
-      .from('project-images')
-      .getPublicUrl(filePath)
-
-    return NextResponse.json({ url: publicUrl })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
+    const path = `projects/${randomUUID()}.${type.ext}`
+    const { error } = await db.storage.from(BUCKET).upload(path, bytes, { contentType: type.mime })
+    if (error) throw error
+    return { url: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl }
+  })
 }

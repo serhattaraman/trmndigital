@@ -1,0 +1,20 @@
+.title { font-size: var(--text-3xl); font-weight: 640; line-height: 1.06; letter-spacing: -0.036em; }
+.projects { scroll-margin-top: calc(-1rem - 1px); padding-top: clamp(0.75rem, 1.6vw, 1.75rem); border-top: 1px solid var(--border); }
+.services { padding-block: var(--section); }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s3) var(--s6); margin-bottom: clamp(2rem, 4vw, 3.75rem); }
+.all { display: inline-flex; align-items: center; gap: 0.6em; min-height: 2.75rem; font-weight: 550; }
+.all:hover { color: var(--accent-text); }
+
+.about { background: var(--sunken); }
+.desk { aspect-ratio: 4 / 3; overflow: hidden; background: var(--desk); }
+.desk img { width: 100%; height: 100%; object-fit: cover; object-position: 6% 50%; }
+.aboutText { display: grid; gap: var(--s5) var(--s7); padding-block: clamp(2.25rem, 4.5vw, 4.5rem) clamp(3rem, 6vw, 6rem); }
+.aboutText .title { max-width: 17ch; }
+.aboutText p { font-size: var(--text-lg); color: var(--muted); max-width: 30em; }
+.aboutText .links { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); margin-top: var(--s5); color: var(--fg); }
+@media (min-width: 48rem) { .desk { aspect-ratio: 2080 / 820; } .desk img { object-position: center; } }
+@media (min-width: 60rem) { .aboutText { grid-template-columns: 8fr 5fr; align-items: end; } }
+
+.blog { padding-block: var(--section); }
+.posts { display: grid; gap: var(--s7) clamp(1.25rem, 2.4vw, 2.5rem); }
+@media (min-width: 48rem) { .posts { grid-template-columns: repeat(3, 1fr); } }

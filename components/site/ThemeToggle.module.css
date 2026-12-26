@@ -1,0 +1,5 @@
+.toggle { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-control); transition: color var(--fast); }
+.toggle:hover { color: var(--accent-text); }
+.sun { display: none; }
+:global([data-theme='dark']) .sun { display: block; }
+:global([data-theme='dark']) .moon { display: none; }

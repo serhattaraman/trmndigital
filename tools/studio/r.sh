@@ -1,0 +1,3 @@
+#!/bin/sh
+# ./r.sh '{"width":1000,"spp":40}' hero:dark ...
+o="$1"; shift; j=$(printf '"%s",' "$@"); curl -s -X POST http://127.0.0.1:4777/job -d "{\"opt\":$o,\"jobs\":[${j%,}]}"

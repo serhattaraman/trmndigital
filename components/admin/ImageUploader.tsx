@@ -1,7 +1,6 @@
 'use client'
 import { useState, useRef } from 'react'
 import { UploadCloud, X, Star, Loader2 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
 import styles from './ImageUploader.module.css'
 
 export function ImageUploader({ 
@@ -19,7 +18,6 @@ export function ImageUploader({
     const files = Array.from(e.target.files)
     
     setUploading(true)
-    const supabase = createClient()
     const uploadedImages: { url: string, isCover: boolean }[] = []
 
     for (const file of files) {
@@ -39,8 +37,8 @@ export function ImageUploader({
 
         const data = await res.json()
         uploadedImages.push({ url: data.url, isCover: false })
-      } catch (err: any) {
-        alert('Görsel yüklenirken hata: ' + err.message)
+      } catch (err) {
+        alert('Görsel yüklenirken hata: ' + (err instanceof Error ? err.message : 'Bilinmeyen hata'))
       }
     }
 
@@ -76,31 +74,33 @@ export function ImageUploader({
 
   return (
     <div className={styles.uploader}>
-      <div 
-        className={styles.dropzone} 
+      <button
+        type="button"
+        className={styles.dropzone}
+        disabled={uploading}
         onClick={() => fileInputRef.current?.click()}
       >
         {uploading ? (
-          <div className={styles.uploadingState}>
+          <span className={styles.uploadingState}>
             <Loader2 className={styles.spin} size={28} />
-            <p>Yükleniyor...</p>
-          </div>
+            <span>Yükleniyor...</span>
+          </span>
         ) : (
-          <div className={styles.emptyState}>
+          <span className={styles.emptyState}>
             <UploadCloud size={32} />
-            <p><strong>Görselleri seçmek için tıklayın</strong> veya sürükleyip bırakın.</p>
-            <span>PNG, JPG, WEBP (Çoklu seçim yapabilirsiniz)</span>
-          </div>
+            <span><strong>Görselleri seçmek için tıklayın</strong></span>
+            <span>PNG, JPG, WEBP, en fazla 10 MB (Çoklu seçim yapabilirsiniz)</span>
+          </span>
         )}
-        <input 
+      </button>
+      <input 
           type="file" 
           multiple 
-          accept="image/*" 
+          accept="image/png,image/jpeg,image/webp,image/gif,image/avif" 
           ref={fileInputRef} 
           onChange={handleFileChange} 
           style={{ display: 'none' }} 
         />
-      </div>
 
       {images.length > 0 && (
         <div className={styles.gallery}>
@@ -123,6 +123,7 @@ export function ImageUploader({
                   type="button" 
                   onClick={() => removeImage(img.url)}
                   className={styles.removeBtn}
+                  aria-label="Görseli kaldır"
                 >
                   <X size={14} />
                 </button>

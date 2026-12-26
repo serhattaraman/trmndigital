@@ -3,11 +3,11 @@
 .dropzone {
   border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px;
   padding: 40px 24px; text-align: center; cursor: pointer;
-  background: #0D1220; transition: all 0.2s;
+  background: #0D1220; transition: background-color 0.2s, border-color 0.2s;
 }
 .dropzone:hover { border-color: #EF4444; background: rgba(239,68,68,0.02); }
 
-.emptyState { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #64748B; }
+.emptyState { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #94A3B8; }
 .emptyState p { font-size: 14.5px; color: #F1F5F9; }
 .emptyState span { font-size: 13px; }
 
@@ -29,20 +29,21 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   opacity: 0; transition: opacity 0.2s;
 }
-.imageCard:hover .imageActions { opacity: 1; }
+.imageCard:hover .imageActions, .imageCard:focus-within .imageActions { opacity: 1; }
+@media (hover: none) { .imageActions { opacity: 1; background: rgba(0,0,0,0.35); } }
 .imageCard.isCover .imageActions { opacity: 1; background: transparent; justify-content: flex-start; padding: 8px; }
 .imageCard.isCover .removeBtn { display: none; }
 
 .coverBtn {
-  display: flex; align-items: center; gap: 6px; background: #EF4444; color: white;
+  display: flex; align-items: center; gap: 6px; background: #DC2626; color: white;
   border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
   cursor: pointer;
 }
-.isCover .coverBtn { background: #EF4444; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+.isCover .coverBtn { background: #DC2626; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
 
 .removeBtn {
   background: rgba(255,255,255,0.1); color: white; border: none;
   width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
   cursor: pointer; transition: background 0.2s;
 }
-.removeBtn:hover { background: #DC2626; }
+.removeBtn:hover { background: #B91C1C; }

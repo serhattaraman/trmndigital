@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -7,7 +8,7 @@ import styles from './page.module.css'
 export default async function AdminDashboard() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/admin/login')
+  if (!isAdmin(user)) redirect('/admin/login')
 
   const { count: totalProjects } = await supabase
     .from('projects').select('*', { count: 'exact', head: true })
@@ -32,7 +33,7 @@ export default async function AdminDashboard() {
     <div className={styles.page}>
       <div className={styles.header}>
         <h1>Dashboard</h1>
-        <p>Hoş geldin, {user.email}</p>
+        <p>Hoş geldin, {user?.email}</p>
       </div>
 
       <div className={styles.statsGrid}>

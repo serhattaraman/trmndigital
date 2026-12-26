@@ -1,44 +1,24 @@
-import { createClient } from '@/lib/supabase/server'
-import { NextResponse } from 'next/server'
+import { AdminError, adminRoute, refreshSite } from '@/lib/adminApi'
+import { parseProjectInput } from '@/lib/projectInput'
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  return adminRoute(async db => {
+    const input = parseProjectInput(await request.json().catch(() => null))
+    if (!input.ok) throw new AdminError(input.error)
 
-  if (!user) {
-    return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
-  }
+    const { data: project, error } = await db.from('projects').insert([input.project]).select().single()
+    if (error) throw error
 
-  try {
-    const body = await request.json()
-    const { images, ...projectData } = body
-
-    // 1. Projeyi oluştur
-    const { data: project, error: projectError } = await supabase
-      .from('projects')
-      .insert([projectData])
-      .select()
-      .single()
-
-    if (projectError) throw projectError
-
-    // 2. Görselleri ekle
-    if (images && images.length > 0) {
-      const imagesData = images.map((img: any) => ({
-        project_id: project.id,
-        image_url: img.url,
-        sort_order: img.sort_order
-      }))
-
-      const { error: imagesError } = await supabase
-        .from('project_images')
-        .insert(imagesData)
-
-      if (imagesError) throw imagesError
+    if (input.images?.length) {
+      const { error: imageError } = await db.from('project_images')
+        .insert(input.images.map(image => ({ project_id: project.id, image_url: image.url, sort_order: image.sort_order })))
+      if (imageError) {
+        // Otherwise a retry would fail on the slug of this half-created project.
+        await db.from('projects').delete().eq('id', project.id)
+        throw imageError
+      }
     }
-
-    return NextResponse.json(project)
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
+    refreshSite()
+    return project
+  })
 }

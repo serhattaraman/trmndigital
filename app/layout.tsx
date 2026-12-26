@@ -1,98 +1,59 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
+import { OG_IMAGE } from '@/lib/seo'
+import { SITE } from '@/lib/site'
 import './globals.css'
-import { ThemeProvider } from '@/components/ThemeProvider'
-import { Inter, Syne } from 'next/font/google'
-import { Chatbot, ExitIntentPopup, StickyBar } from '@/components/ClientWidgets'
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
+// Geist (OFL, app/fonts/Geist-OFL.txt), weight 400–700 from one variable file.
+// The second file holds the letters ğ, ş and İ; unicode-range keeps the two apart.
+const geist = localFont({ src: './fonts/Geist-latin.woff2', variable: '--font-geist', weight: '100 900', display: 'swap' })
+const geistExt = localFont({
+  src: './fonts/Geist-latin-ext.woff2',
+  variable: '--font-geist-ext',
+  weight: '100 900',
   display: 'swap',
-})
-
-const syne = Syne({
-  subsets: ['latin'],
-  variable: '--font-syne',
-  display: 'swap',
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20C0' }],
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://trmndigital.com'),
+  metadataBase: new URL(SITE.url),
   title: {
     default: 'TRMN Digital | Diyarbakır Yazılım Şirketi & Web Tasarım',
     template: '%s | TRMN Digital',
   },
-  description: 'Diyarbakır yazılım şirketi TRMN Digital; özel yazılım çözümleri, kurumsal web tasarımı, CRM ve otomasyon sistemleri sunar. İşletmenizi dijitalle büyütün.',
-  keywords: ['Diyarbakır yazılım şirketi', 'Diyarbakır web tasarım', 'Diyarbakır özel yazılım', 'kurumsal web sitesi Diyarbakır', 'Diyarbakır SEO ajansı', 'CRM yazılımı Diyarbakır', 'yazılım ajansı Türkiye'],
+  description:
+    'Diyarbakır yazılım şirketi TRMN Digital; özel yazılım çözümleri, kurumsal web tasarımı, CRM ve otomasyon sistemleri sunar. İşletmenizi dijitalle büyütün.',
   authors: [{ name: 'TRMN Digital' }],
   creator: 'TRMN Digital',
   openGraph: {
     type: 'website',
     locale: 'tr_TR',
-    url: 'https://trmndigital.com',
     siteName: 'TRMN Digital',
-    title: 'TRMN Digital | Özel Yazılım & Dijital Çözümler',
-    description: 'İşletmenize özel dijital sistemler geliştiriyoruz. Yönetim paneli, CRM, raporlama sistemleri ve kurumsal web tasarımı.',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'TRMN Digital' }],
+    images: [OG_IMAGE],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'TRMN Digital | Özel Yazılım & Dijital Çözümler',
-    description: 'İşletmenize özel dijital sistemler geliştiriyoruz.',
-    images: ['/og-image.jpg'],
-  },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
-  verification: { google: 'google-site-verification-code' },
+  twitter: { card: 'summary_large_image', images: [OG_IMAGE.url] },
+  robots: { index: true, follow: true },
 }
+
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f7f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+  ],
+}
+
+// Runs before first paint, so there is no flash of the wrong theme.
+const THEME_SCRIPT = `(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" className={`${inter.variable} ${syne.variable}`} suppressHydrationWarning>
+    <html lang="tr" className={`${geist.variable} ${geistExt.variable}`} suppressHydrationWarning>
       <head>
-        {/* Set the theme before first paint: no flash and no hidden-until-hydrated render. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','dark')}})()`,
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "ProfessionalService",
-              "name": "TRMN Digital",
-              "description": "Diyarbakır merkezli özel yazılım geliştirme, yönetim paneli, CRM ve kurumsal web tasarımı ajansı.",
-              "url": "https://trmndigital.com",
-              "telephone": "+90-538-471-46-74",
-              "email": "info@trmndigital.com",
-              "address": {
-                "@type": "PostalAddress",
-                "addressLocality": "Bağlar",
-                "addressRegion": "Diyarbakır",
-                "addressCountry": "TR"
-              },
-              "geo": {
-                "@type": "GeoCoordinates",
-                "latitude": 37.9144,
-                "longitude": 40.2306
-              },
-              "areaServed": ["Diyarbakır", "Türkiye"],
-              "priceRange": "₺₺₺",
-              "serviceType": ["Web Tasarım", "Özel Yazılım", "Yönetim Paneli", "CRM", "SEO"],
-              "sameAs": []
-            })
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>
-        <ThemeProvider>
-          {children}
-          <StickyBar />
-          <Chatbot />
-          <ExitIntentPopup />
-        </ThemeProvider>
-      </body>
+      <body>{children}</body>
     </html>
   )
 }

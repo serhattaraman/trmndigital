@@ -1,0 +1,3 @@
+.message { min-height: 62svh; display: grid; align-content: center; justify-items: start; gap: var(--s5); padding-block: var(--section); }
+.message h1, .message h2 { max-width: 16ch; font-size: var(--text-3xl); font-weight: 640; line-height: var(--leading-tight); letter-spacing: -0.036em; }
+.message > p { max-width: var(--measure); font-size: var(--text-lg); color: var(--muted); }

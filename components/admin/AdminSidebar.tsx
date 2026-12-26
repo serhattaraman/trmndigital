@@ -3,22 +3,22 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import {
-  LayoutDashboard, FolderOpen, PlusCircle, Image, Settings,
+  LayoutDashboard, FolderOpen, PlusCircle,
   LogOut, Code2, ChevronRight
 } from 'lucide-react'
 import styles from './AdminSidebar.module.css'
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/admin/projeler', label: 'Projeler', icon: FolderOpen },
+  { href: '/admin/projeler', label: 'Projeler', icon: FolderOpen, exact: true },
   { href: '/admin/projeler/yeni', label: 'Yeni Proje', icon: PlusCircle },
-  { href: '/admin/medya', label: 'Medya', icon: Image },
-  { href: '/admin/ayarlar', label: 'Ayarlar', icon: Settings },
 ]
 
 export function AdminSidebar() {
   const pathname = usePathname()
   const router = useRouter()
+
+  if (pathname === '/admin/login') return null
 
   const handleLogout = async () => {
     const supabase = createClient()
@@ -37,13 +37,11 @@ export function AdminSidebar() {
         </div>
       </div>
 
-      <nav className={styles.nav}>
+      <nav className={styles.nav} aria-label="Yönetim menüsü">
         {navItems.map(item => {
-          const isActive = item.exact
-            ? pathname === item.href
-            : pathname.startsWith(item.href) && !(item.exact === false && pathname === '/admin')
+          const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href)
           return (
-            <Link key={item.href} href={item.href} className={`${styles.navItem} ${isActive ? styles.active : ''}`}>
+            <Link key={item.href} href={item.href} aria-current={isActive ? 'page' : undefined} className={`${styles.navItem} ${isActive ? styles.active : ''}`}>
               <item.icon size={18} />
               <span>{item.label}</span>
               {isActive && <ChevronRight size={14} className={styles.chevron} />}

@@ -1,0 +1,47 @@
+/* Phones and small tablets: words, then the desk. */
+.hero { position: relative; overflow: clip; background: var(--bg); }
+.content { position: relative; padding-block: clamp(2.25rem, 9vw, 4rem) clamp(1.5rem, 5vw, 2.5rem); }
+.hero { display: flex; flex-direction: column-reverse; }
+.content h1 { font-size: clamp(2.75rem, 14.6vw, 7rem); font-weight: 660; line-height: 0.99; letter-spacing: -0.042em; }
+.content p { max-width: 27em; margin-top: clamp(1.1rem, 4vw, 1.75rem); font-size: clamp(1.0625rem, 4.5vw, 1.5rem); line-height: 1.42; letter-spacing: -0.012em; color: color-mix(in srgb, var(--fg) 76%, var(--bg)); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) clamp(1rem, 4.5vw, 2.75rem); margin-top: clamp(1.5rem, 6vw, 2.5rem); }
+.more { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; font-weight: 550; }
+.more:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+
+.scene { position: relative; width: 100%; aspect-ratio: 1200 / 1069; background: var(--desk); }
+.scene img, .line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene img { object-fit: cover; }
+.wide { display: none; }
+
+@media (max-width: 29.99rem) { .actions { gap: var(--s2) clamp(0.75rem, 3.6vw, 1.1rem); } .actions > :first-child { padding-inline: 1.05rem; } .actions a { gap: 0.45rem; font-size: clamp(0.9375rem, 4.1vw, 1.0625rem); letter-spacing: -0.02em; } }
+
+/* Desktop: the desk is always shown whole, as tall as the window allows, and
+   fades into the page on its left instead of being cropped. */
+@media (min-width: 60rem) {
+  .hero { display: grid; align-items: center; height: clamp(27rem, calc(100svh - var(--header-h) - 7.75rem), 50vw); }
+  .scene { position: absolute; inset: 0 0 0 auto; width: auto; height: 100%; aspect-ratio: 2 / 1; background: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); }
+  .wide { display: block; }
+  .tall { display: none; }
+  .content { padding-block: 0; }
+  .content h1 { font-size: var(--text-hero); }
+  .content p { max-width: 23.6em; margin-top: clamp(1.25rem, 3.6svh, 2.6rem); font-size: clamp(1rem, min(1.55vw, 3svh), 1.8rem); letter-spacing: -0.018em; text-wrap: pretty; }
+  .actions { column-gap: clamp(1rem, 2.75vw, 2.75rem); margin-top: clamp(1.5rem, 4.6svh, 3.25rem); font-size: clamp(1rem, 1.55vw, 1.4rem); }
+  .actions > :first-child { min-height: clamp(3.1rem, 3.8vw, 4.1rem); padding-inline: 1.15em; }
+}
+@media (min-width: 60rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .scene { transform: translate3d(calc(var(--x, 0) * -14px), calc(var(--y, 0) * -10px), 0) scale(1.012); transition: transform 900ms var(--ease-out); }
+}
+
+/* The chart */
+.line { overflow: visible; }
+.ink, .pencil { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.line .area { animation: appear 0.9s 1.9s ease-out both; }
+.ink, .pencil { stroke-dasharray: 1; animation: draw 1.9s 0.35s cubic-bezier(0.45, 0.1, 0.4, 1) both; }
+.ink { stroke: var(--accent); }
+.pencil { stroke: #2c2926; stroke-opacity: 0.78; }
+.dot, .node { transform-box: fill-box; transform-origin: center; animation: pop 0.3s var(--ease-out) both; }
+.dot { fill: #efe3cf; stroke: #2c2926; stroke-opacity: 0.85; }
+.node { fill: #fff; stroke: var(--accent); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.2); } }

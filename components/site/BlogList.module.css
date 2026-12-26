@@ -1,0 +1,16 @@
+.wrap { padding-block: clamp(1.75rem, 3vw, 3rem) var(--section); }
+.tools { display: grid; gap: var(--s4) var(--s7); margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.topics { display: flex; gap: var(--s2) var(--s5); overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
+.topics button { flex: none; min-height: 2.75rem; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; transition: color var(--fast); }
+.topics button:hover { color: var(--fg); }
+.topics button[aria-pressed='true'] { color: var(--fg); border-bottom-color: var(--accent); }
+.list { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 2.4vw, 2.5rem); }
+.lead { grid-column: 1 / -1; }
+.empty { display: grid; justify-items: start; gap: var(--s4); padding-block: var(--s6); }
+@media (min-width: 40rem) { .list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 60rem) {
+  .list { grid-template-columns: repeat(3, 1fr); }
+  .tools { grid-template-columns: 1fr 20rem; align-items: end; }
+  .tools > :first-child { order: 1; }
+  .topics { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+}

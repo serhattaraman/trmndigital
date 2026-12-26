@@ -1,12 +1,10 @@
-import { type NextRequest } from 'next/server'
+import type { NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
 
 export async function proxy(request: NextRequest) {
-  return await updateSession(request)
+  return updateSession(request)
 }
 
-export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
-}
+// Only the admin panel has sessions. Public pages must not wait for an auth
+// request; the admin APIs check the session themselves (lib/adminApi.ts).
+export const config = { matcher: '/admin/:path*' }

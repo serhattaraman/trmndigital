@@ -1,0 +1,6 @@
+.logo { display: inline-flex; align-items: center; gap: 0.55em; font-weight: 600; font-size: clamp(1.3125rem, 1.1rem + 0.72vw, 1.9rem); line-height: 1; letter-spacing: -0.022em; white-space: nowrap; }
+.mark { width: auto; height: 1.45em; }
+
+/* The silver D disappears on paper white; darken it there. */
+:global(html:not([data-theme='dark'])) .mark { filter: contrast(1.15) brightness(0.74); }
+@media (max-width: 23rem) { .logo { font-size: 1.125rem; } }
